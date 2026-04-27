@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amplitude — Experiment Learning Guide</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍊</text></svg>">
+<style>
+  :root {
+    --orange-brand: #FF7900;
+    --orange-dark: #E56A00;
+    --orange-light: #FFF0E0;
+    --amp-blue: #1E61DC;
+    --amp-light: #E8F0FE;
+    --exp-green: #16A34A;
+    --exp-green-light: #DCFCE7;
+    --teal: #00B4AA;
+    --teal-light: #E0F7F6;
+    --bg: #F8F9FB;
+    --surface: #FFFFFF;
+    --text: #1A1D23;
+    --text-secondary: #5F6572;
+    --border: #E2E5EA;
+    --success: #16A34A;
+    --success-light: #DCFCE7;
+    --warning: #D97706;
+    --warning-light: #FEF3C7;
+    --danger: #DC2626;
+    --danger-light: #FEE2E2;
+    --code-bg: #1E1E2E;
+    --code-text: #CDD6F4;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+    --shadow-lg: 0 4px 24px rgba(0,0,0,0.10);
+    --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Top Nav ── */
+  .topnav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px;
+    backdrop-filter: blur(12px);
+  }
+  .topnav-left { display: flex; align-items: center; gap: 12px; }
+  .topnav-logo {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--orange-brand);
+    display: grid; place-items: center;
+    color: white; font-weight: 700; font-size: 14px;
+  }
+  .topnav-title { font-weight: 600; font-size: 15px; }
+  .topnav-title span { color: var(--text-secondary); font-weight: 400; }
+
+  .topnav-right { display: flex; align-items: center; gap: 20px; }
+
+  /* ── Mode Toggle ── */
+  .mode-toggle {
+    display: flex; align-items: center;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 20px; overflow: hidden; cursor: pointer;
+    font-size: 12px; font-weight: 600;
+  }
+  .mode-toggle-option {
+    padding: 6px 14px; transition: all var(--transition);
+    color: var(--text-secondary); white-space: nowrap;
+    user-select: none;
+  }
+  .mode-toggle-option.active-web {
+    background: var(--amp-blue); color: white;
+  }
+  .mode-toggle-option.active-feature {
+    background: var(--exp-green); color: white;
+  }
+
+  .progress-bar-container { display: flex; align-items: center; gap: 10px; }
+  .progress-bar-track {
+    width: 140px; height: 6px; background: var(--border);
+    border-radius: 3px; overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%; border-radius: 3px; transition: width 0.5s ease;
+    width: 0%;
+  }
+  .progress-bar-fill.mode-web { background: linear-gradient(90deg, var(--orange-brand), var(--amp-blue)); }
+  .progress-bar-fill.mode-feature { background: linear-gradient(90deg, var(--orange-brand), var(--exp-green)); }
+  .progress-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; white-space: nowrap; }
+
+  /* ── Layout ── */
+  .layout { display: flex; min-height: calc(100vh - 56px); }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 280px; flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 0;
+    position: sticky; top: 56px;
+    height: calc(100vh - 56px);
+    overflow-y: auto;
+  }
+  .sidebar-section { padding: 0 16px; margin-bottom: 24px; }
+  .sidebar-section-title {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--text-secondary);
+    padding: 0 8px; margin-bottom: 8px;
+  }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px; border-radius: 8px;
+    cursor: pointer; transition: all var(--transition);
+    font-size: 13.5px; color: var(--text-secondary);
+  }
+  .sidebar-item:hover { background: var(--bg); color: var(--text); }
+  .sidebar-item.active {
+    background: var(--orange-light); color: var(--orange-dark);
+    font-weight: 600;
+  }
+  .sidebar-item.completed .step-indicator { background: var(--success); color: white; }
+  .step-indicator {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 700;
+    background: var(--border); color: var(--text-secondary);
+    flex-shrink: 0; transition: all var(--transition);
+  }
+  .sidebar-item.active .step-indicator { background: var(--orange-brand); color: white; }
+
+  /* ── Main Content ── */
+  .main { flex: 1; padding: 32px 48px; max-width: 960px; }
+  .section { display: none; animation: fadeIn 0.3s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header { margin-bottom: 32px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .section-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.04em; margin-bottom: 8px;
+    padding: 4px 10px; border-radius: 6px;
+  }
+  .badge-start { background: var(--teal-light); color: var(--teal); }
+  .badge-concepts { background: var(--amp-light); color: var(--amp-blue); }
+  .badge-setup { background: var(--orange-light); color: var(--orange-dark); }
+  .badge-build { background: #F3E8FF; color: #7C3AED; }
+  .badge-verify { background: var(--success-light); color: var(--success); }
+  .badge-quiz { background: var(--warning-light); color: var(--warning); }
+  .badge-web { background: var(--amp-light); color: var(--amp-blue); }
+  .badge-feature { background: var(--exp-green-light); color: var(--exp-green); }
+
+  .section-title { font-size: 28px; font-weight: 700; line-height: 1.2; margin-bottom: 6px; }
+  .section-subtitle { font-size: 15px; color: var(--text-secondary); }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px;
+    margin-bottom: 20px; box-shadow: var(--shadow);
+    transition: all var(--transition);
+  }
+  .card:hover { box-shadow: var(--shadow-lg); }
+  .card h3 { font-size: 17px; font-weight: 600; margin-bottom: 12px; }
+  .card p { color: var(--text-secondary); font-size: 14px; margin-bottom: 12px; }
+  .card p:last-child { margin-bottom: 0; }
+
+  /* ── Analogy ── */
+  .analogy {
+    background: linear-gradient(135deg, #FFF7ED, #FFF0E0);
+    border: 1px solid #FED7AA;
+    border-radius: var(--radius); padding: 20px 24px; margin-bottom: 20px;
+  }
+  .analogy-icon { font-size: 24px; margin-bottom: 8px; }
+  .analogy h4 { font-size: 15px; font-weight: 600; margin-bottom: 6px; color: var(--orange-dark); }
+  .analogy p { font-size: 14px; color: #9A3412; }
+
+  /* ── Info Boxes ── */
+  .infobox {
+    border-radius: var(--radius); padding: 16px 20px;
+    margin-bottom: 16px; font-size: 14px;
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .infobox-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .infobox-tip { background: var(--teal-light); border: 1px solid #99E5E0; }
+  .infobox-warn { background: var(--warning-light); border: 1px solid #FDE68A; }
+  .infobox-danger { background: var(--danger-light); border: 1px solid #FECACA; }
+  .infobox-info { background: var(--amp-light); border: 1px solid #BFDBFE; }
+
+  /* ── Expandable ── */
+  .expandable { margin-bottom: 12px; }
+  .expand-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px;
+    cursor: pointer; font-size: 14px; font-weight: 600;
+    transition: all var(--transition);
+  }
+  .expand-header:hover { background: var(--bg); }
+  .expand-header.open { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .expand-arrow { transition: transform var(--transition); }
+  .expand-header.open .expand-arrow { transform: rotate(180deg); }
+  .expand-body {
+    display: none; padding: 16px 18px;
+    border: 1px solid var(--border); border-top: none;
+    border-radius: 0 0 8px 8px; background: var(--surface);
+    font-size: 13.5px; color: var(--text-secondary); line-height: 1.7;
+  }
+  .expand-body.open { display: block; animation: fadeIn 0.2s ease; }
+
+  /* ── Timeline ── */
+  .timeline { position: relative; padding-left: 28px; margin: 20px 0; }
+  .timeline::before {
+    content: ''; position: absolute; left: 11px; top: 0;
+    bottom: 0; width: 2px; background: var(--border);
+  }
+  .timeline-item { position: relative; padding-bottom: 24px; }
+  .timeline-item:last-child { padding-bottom: 0; }
+  .timeline-dot {
+    position: absolute; left: -28px; top: 2px;
+    width: 22px; height: 22px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 10px; color: white; z-index: 1;
+  }
+  .td-blue { background: var(--amp-blue); }
+  .td-orange { background: var(--orange-brand); }
+  .td-teal { background: var(--teal); }
+  .td-purple { background: #7C3AED; }
+  .td-green { background: var(--exp-green); }
+  .timeline-item h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .timeline-item p { font-size: 13px; color: var(--text-secondary); }
+
+  /* ── Diagram ── */
+  .diagram-container {
+    background: var(--code-bg); border-radius: var(--radius);
+    padding: 32px 32px 24px; margin-bottom: 0;
+    border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+  }
+  .diagram-flow {
+    display: flex; align-items: center; gap: 0;
+    justify-content: center; flex-wrap: nowrap;
+    overflow-x: auto; padding-bottom: 4px;
+  }
+  .diagram-node {
+    padding: 14px 18px; border-radius: 10px;
+    text-align: center; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all var(--transition);
+    border: 2px solid transparent; min-width: 120px; user-select: none;
+  }
+  .diagram-node:hover { transform: translateY(-2px); }
+  .diagram-node.highlight { border-color: var(--orange-brand); box-shadow: 0 0 0 4px rgba(255,121,0,0.2); }
+  .node-ui { background: #374151; color: #F9FAFB; }
+  .node-cdn { background: #0F766E; color: #CCFBF1; }
+  .node-sdk { background: #1E40AF; color: #DBEAFE; }
+  .node-eval { background: #7C3AED; color: #EDE9FE; }
+  .node-page { background: var(--orange-brand); color: white; }
+  .diagram-arrow {
+    color: #6B7280; font-size: 20px; padding: 0 6px;
+    flex-shrink: 0; display: flex; align-items: center;
+  }
+  .diagram-detail-panel {
+    background: #232336; border: 1px solid #3a3a52;
+    border-top: 2px solid var(--orange-brand);
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding: 20px 24px; margin-bottom: 20px;
+    min-height: 64px; transition: all 0.3s ease;
+  }
+  .diagram-detail-panel .detail-label {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--orange-brand); margin-bottom: 6px;
+  }
+  .diagram-detail-panel .detail-text {
+    font-size: 13.5px; color: #CDD6F4; line-height: 1.65;
+  }
+  .diagram-detail-panel .detail-text code {
+    background: rgba(255,255,255,0.1); padding: 1px 5px; border-radius: 3px; font-size: 12px;
+  }
+  .diagram-detail-panel .detail-placeholder {
+    font-size: 13px; color: #6C7086; font-style: italic;
+  }
+
+  /* ── Code Explorer ── */
+  .code-explorer {
+    background: var(--code-bg); border-radius: var(--radius);
+    overflow: hidden; margin-bottom: 20px;
+  }
+  .code-explorer-tabs {
+    display: flex; gap: 0; background: #181825; overflow-x: auto;
+  }
+  .code-tab {
+    padding: 10px 18px; font-size: 12px; font-weight: 500;
+    color: #6C7086; cursor: pointer; white-space: nowrap;
+    border-bottom: 2px solid transparent; transition: all var(--transition);
+  }
+  .code-tab:hover { color: #BAC2DE; }
+  .code-tab.active { color: var(--orange-brand); border-bottom-color: var(--orange-brand); }
+  .code-block {
+    padding: 20px; font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 13px; line-height: 1.7; color: var(--code-text);
+    overflow-x: auto; display: none; max-height: 420px; overflow-y: auto;
+  }
+  .code-block.active { display: block; animation: fadeIn 0.2s ease; }
+  .code-annotation {
+    background: rgba(255,121,0,0.12); border-left: 3px solid var(--orange-brand);
+    padding: 10px 14px; margin: 8px 0; border-radius: 0 6px 6px 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 12.5px; color: #FAB387; line-height: 1.5;
+  }
+  .code-keyword { color: #CBA6F7; }
+  .code-string { color: #A6E3A1; }
+  .code-comment { color: #6C7086; font-style: italic; }
+  .code-func { color: #89B4FA; }
+  .code-num { color: #FAB387; }
+  .code-var { color: #F9E2AF; }
+  .code-prop { color: #89DCEB; }
+
+  /* ── Checklist ── */
+  .checklist { list-style: none; }
+  .checklist li {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .check-box {
+    width: 20px; height: 20px; border-radius: 6px;
+    border: 2px solid var(--border); flex-shrink: 0;
+    cursor: pointer; display: grid; place-items: center;
+    transition: all var(--transition); margin-top: 1px;
+  }
+  .check-box.checked { background: var(--success); border-color: var(--success); color: white; }
+  .check-text.done { text-decoration: line-through; color: var(--text-secondary); }
+
+  /* ── Quiz ── */
+  .quiz-question {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px; margin-bottom: 16px;
+  }
+  .quiz-q { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-option {
+    padding: 12px 16px; border: 2px solid var(--border);
+    border-radius: 8px; font-size: 13.5px; cursor: pointer; transition: all var(--transition);
+  }
+  .quiz-option:hover { border-color: var(--amp-blue); background: var(--amp-light); }
+  .quiz-option.selected { border-color: var(--amp-blue); background: var(--amp-light); font-weight: 500; }
+  .quiz-option.correct { border-color: var(--success); background: var(--success-light); }
+  .quiz-option.wrong { border-color: var(--danger); background: var(--danger-light); }
+  .quiz-explanation {
+    margin-top: 12px; padding: 12px 16px;
+    border-radius: 8px; font-size: 13px; display: none; line-height: 1.6;
+  }
+  .quiz-explanation.show { display: block; animation: fadeIn 0.2s ease; }
+  .quiz-explanation.correct-expl { background: var(--success-light); border: 1px solid #86EFAC; }
+  .quiz-explanation.wrong-expl { background: var(--danger-light); border: 1px solid #FECACA; }
+
+  /* ── Buttons ── */
+  .btn {
+    padding: 10px 20px; border-radius: 8px;
+    font-size: 14px; font-weight: 600; border: none; cursor: pointer;
+    transition: all var(--transition);
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary { background: var(--orange-brand); color: white; }
+  .btn-primary:hover { background: var(--orange-dark); }
+  .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--border); }
+
+  .nav-buttons {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 24px; border-top: 1px solid var(--border); margin-top: 32px;
+  }
+
+  /* ── Confidence ── */
+  .confidence-widget {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 20px; text-align: center;
+  }
+  .confidence-widget h4 { font-size: 14px; margin-bottom: 12px; }
+  .confidence-faces { display: flex; justify-content: center; gap: 12px; margin-bottom: 8px; }
+  .confidence-face {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 22px;
+    cursor: pointer; border: 2px solid var(--border); transition: all var(--transition);
+  }
+  .confidence-face:hover { transform: scale(1.15); }
+  .confidence-face.selected { border-color: var(--orange-brand); background: var(--orange-light); transform: scale(1.15); }
+  .confidence-label { font-size: 12px; color: var(--text-secondary); }
+
+  /* ── Comparison Table ── */
+  .compare-table {
+    width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px;
+  }
+  .compare-table th {
+    text-align: left; padding: 12px 16px;
+    font-weight: 600; border-bottom: 2px solid var(--border);
+  }
+  .compare-table th:first-child { background: var(--bg); }
+  .compare-table th.col-web { background: var(--amp-light); color: var(--amp-blue); }
+  .compare-table th.col-feature { background: var(--exp-green-light); color: var(--exp-green); }
+  .compare-table td {
+    padding: 10px 16px; border-bottom: 1px solid var(--border); vertical-align: top;
+  }
+  .compare-table tr:hover td { background: #F8FAFC; }
+  .compare-table code {
+    background: #F1F5F9; padding: 2px 6px; border-radius: 4px;
+    font-size: 12px; font-family: 'SF Mono', monospace;
+  }
+
+  /* ── Two Column ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-left">
+    <div class="topnav-logo">A</div>
+    <div class="topnav-title">Amplitude <span>| Experiment Guide</span></div>
+  </div>
+  <div class="topnav-right">
+    <div class="mode-toggle" id="modeToggle">
+      <div class="mode-toggle-option active-web" id="toggleWeb" onclick="setMode('web')">Web Experiment</div>
+      <div class="mode-toggle-option" id="toggleFeature" onclick="setMode('feature')">Feature Experiment</div>
+    </div>
+    <div class="progress-bar-container">
+      <div class="progress-bar-track"><div class="progress-bar-fill mode-web" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel">0 / 0 complete</div>
+    </div>
+  </div>
+</nav>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main" id="mainContent"></main>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════
+let experimentMode = 'web';
+let currentSection = 0;
+let completedSections = { web: new Set(), feature: new Set() };
+let quizAnswers = {};
+
+// ═══════════════════════════════════════════════════
+//  SECTION DEFINITIONS
+// ═══════════════════════════════════════════════════
+const allSections = [
+  { id: 'welcome',       title: 'Welcome',                 group: 'Getting Started', badge: { text: 'Start Here', cls: 'badge-start' },    modes: ['web','feature'] },
+  { id: 'what-is',       title: 'What is Experiment?',     group: 'Getting Started', badge: { text: 'Concepts', cls: 'badge-concepts' },    modes: ['web','feature'] },
+  { id: 'how-it-works',  title: 'How Experiments Work',    group: 'Core Concepts',   badge: { text: 'Concepts', cls: 'badge-concepts' },    modes: ['web','feature'] },
+  { id: 'variants',      title: 'Variants & Payloads',     group: 'Core Concepts',   badge: { text: 'Concepts', cls: 'badge-concepts' },    modes: ['web','feature'] },
+  { id: 'exposure',      title: 'Exposure & Analysis',     group: 'Core Concepts',   badge: { text: 'Concepts', cls: 'badge-concepts' },    modes: ['web','feature'] },
+  { id: 'prerequisites', title: 'Prerequisites',           group: 'Setup',           badge: { text: 'Setup', cls: 'badge-setup' },          modes: ['web','feature'] },
+  { id: 'install-web',   title: 'Install Web Experiment',  group: 'Setup',           badge: { text: 'Web Experiment', cls: 'badge-web' },   modes: ['web'] },
+  { id: 'install-feat',  title: 'Install Experiment SDK',  group: 'Setup',           badge: { text: 'Feature Experiment', cls: 'badge-feature' }, modes: ['feature'] },
+  { id: 'create-exp',    title: 'Create an Experiment',    group: 'Build',           badge: { text: 'Build', cls: 'badge-build' },          modes: ['web','feature'] },
+  { id: 'code-int',      title: 'Code Integration',        group: 'Build',           badge: { text: 'Build', cls: 'badge-build' },          modes: ['web','feature'] },
+  { id: 'verify',        title: 'Verification & Debugging',group: 'Go-Live',         badge: { text: 'Verify', cls: 'badge-verify' },        modes: ['web','feature'] },
+  { id: 'quiz',          title: 'Knowledge Check',         group: 'Assessment',      badge: { text: 'Quiz', cls: 'badge-quiz' },            modes: ['web','feature'] },
+];
+
+function getActiveSections() {
+  return allSections.filter(s => s.modes.includes(experimentMode));
+}
+
+// ═══════════════════════════════════════════════════
+//  MODE TOGGLE
+// ═══════════════════════════════════════════════════
+function setMode(mode) {
+  experimentMode = mode;
+  document.getElementById('toggleWeb').className = 'mode-toggle-option' + (mode === 'web' ? ' active-web' : '');
+  document.getElementById('toggleFeature').className = 'mode-toggle-option' + (mode === 'feature' ? ' active-feature' : '');
+  const fill = document.getElementById('progressFill');
+  fill.className = 'progress-bar-fill ' + (mode === 'web' ? 'mode-web' : 'mode-feature');
+  const active = getActiveSections();
+  if (currentSection >= active.length) currentSection = active.length - 1;
+  quizAnswers = {};
+  buildSidebar();
+  renderSection(currentSection);
+  updateProgress();
+}
+
+// ═══════════════════════════════════════════════════
+//  SIDEBAR
+// ═══════════════════════════════════════════════════
+function buildSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const active = getActiveSections();
+  const completed = completedSections[experimentMode];
+  let html = '';
+  let lastGroup = '';
+  active.forEach((s, i) => {
+    if (s.group !== lastGroup) {
+      if (lastGroup) html += '</div>';
+      html += `<div class="sidebar-section"><div class="sidebar-section-title">${s.group}</div>`;
+      lastGroup = s.group;
+    }
+    const cls = i === currentSection ? 'active' : (completed.has(i) ? 'completed' : '');
+    const icon = completed.has(i) ? '&#10003;' : (i + 1);
+    html += `<div class="sidebar-item ${cls}" onclick="goToSection(${i})">
+      <div class="step-indicator">${icon}</div>
+      <span>${s.title}</span>
+    </div>`;
+  });
+  html += '</div>';
+  sidebar.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════════
+function goToSection(idx) {
+  currentSection = idx;
+  buildSidebar();
+  renderSection(idx);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function markCompleteAndNext() {
+  completedSections[experimentMode].add(currentSection);
+  const active = getActiveSections();
+  if (currentSection < active.length - 1) {
+    goToSection(currentSection + 1);
+  } else {
+    buildSidebar();
+  }
+  updateProgress();
+}
+
+function goBack() {
+  if (currentSection > 0) goToSection(currentSection - 1);
+}
+
+function updateProgress() {
+  const active = getActiveSections();
+  const completed = completedSections[experimentMode];
+  const count = completed.size;
+  const total = active.length;
+  const pct = total > 0 ? (count / total) * 100 : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${count} / ${total} complete`;
+}
+
+// ═══════════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════════
+function renderSection(idx) {
+  const active = getActiveSections();
+  const s = active[idx];
+  if (!s) return;
+  const content = sectionContent[s.id] ? sectionContent[s.id]() : '<p>Content coming soon.</p>';
+  const prevBtn = idx > 0
+    ? `<button class="btn btn-secondary" onclick="goBack()">&larr; ${active[idx-1].title}</button>`
+    : '<div></div>';
+  const nextBtn = `<button class="btn btn-primary" onclick="markCompleteAndNext()">Mark Complete &amp; Next &rarr;</button>`;
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="section active">
+      <div class="section-header">
+        <div class="section-badge ${s.badge.cls}">${s.badge.text}</div>
+        <h1 class="section-title">${s.fullTitle || s.title}</h1>
+        <p class="section-subtitle">${s.subtitle || ''}</p>
+      </div>
+      ${content}
+      <div class="nav-buttons">${prevBtn}${nextBtn}</div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  INTERACTIVE HELPERS
+// ═══════════════════════════════════════════════════
+function toggleExpand(el) {
+  const body = el.nextElementSibling;
+  el.classList.toggle('open');
+  body.classList.toggle('open');
+}
+
+function setConfidence(el, level) {
+  el.parentElement.querySelectorAll('.confidence-face').forEach(f => f.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+  el.innerHTML = el.classList.contains('checked') ? '&#10003;' : '';
+  const textEl = el.nextElementSibling;
+  if (textEl) textEl.classList.toggle('done');
+}
+
+function selectDiagramNode(containerId, idx) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.querySelectorAll('.diagram-node').forEach(n => n.classList.remove('highlight'));
+  const nodes = container.querySelectorAll('.diagram-node');
+  if (nodes[idx]) nodes[idx].classList.add('highlight');
+  const details = container.dataset.details ? JSON.parse(container.dataset.details) : [];
+  const panel = container.nextElementSibling;
+  if (panel && details[idx]) {
+    panel.innerHTML = `<div class="detail-label">${details[idx].label}</div><div class="detail-text">${details[idx].text}</div>`;
+  }
+}
+
+function selectCodeTab(explorerId, idx) {
+  const explorer = document.getElementById(explorerId);
+  if (!explorer) return;
+  explorer.querySelectorAll('.code-tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+  explorer.querySelectorAll('.code-block').forEach((b, i) => b.classList.toggle('active', i === idx));
+}
+
+function answerQuiz(qId, optIdx, correctIdx) {
+  if (quizAnswers[qId] !== undefined) return;
+  quizAnswers[qId] = optIdx;
+  const container = document.getElementById(qId);
+  const options = container.querySelectorAll('.quiz-option');
+  options.forEach((o, i) => {
+    if (i === correctIdx) o.classList.add('correct');
+    else if (i === optIdx) o.classList.add('wrong');
+    o.style.pointerEvents = 'none';
+  });
+  const expl = container.querySelector('.quiz-explanation');
+  if (expl) {
+    expl.classList.add('show');
+    expl.classList.add(optIdx === correctIdx ? 'correct-expl' : 'wrong-expl');
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  SECTION CONTENT
+// ═══════════════════════════════════════════════════
+
+const WEB = () => experimentMode === 'web';
+
+const sectionContent = {
+
+// ── WELCOME ──
+'welcome': () => {
+  const s = allSections.find(x => x.id === 'welcome');
+  s.fullTitle = 'Welcome to the Experiment Learning Guide';
+  s.subtitle = 'Everything we need to understand, install, and run A/B tests with Amplitude.';
+  return `
+    <div class="infobox infobox-info">
+      <div class="infobox-icon">&#9432;</div>
+      <div><strong>Two products, one guide.</strong> Use the toggle in the top navigation bar to switch between <strong>Web Experiment</strong> (visual, no-code) and <strong>Feature Experiment</strong> (SDK-based, code-controlled). The guide content adapts to whichever mode you select.</div>
+    </div>
+
+    <div class="card" style="border-left: 4px solid var(--orange-brand);">
+      <h3>What this guide covers</h3>
+      <p>This interactive guide walks you through Amplitude's experimentation platform, from core concepts to a live, running A/B test. You'll learn:</p>
+      <div class="timeline" style="margin-top: 16px;">
+        <div class="timeline-item"><div class="timeline-dot td-teal">1</div><h4>What Amplitude Experiment is</h4><p>The platform, the two products, and when to use each</p></div>
+        <div class="timeline-item"><div class="timeline-dot td-blue">2</div><h4>Core concepts</h4><p>Flags, variants, payloads, targeting, exposure tracking</p></div>
+        <div class="timeline-item"><div class="timeline-dot td-orange">3</div><h4>Setup &amp; installation</h4><p>Prerequisites, SDK installation, and configuration</p></div>
+        <div class="timeline-item"><div class="timeline-dot td-purple">4</div><h4>Building your first experiment</h4><p>Step-by-step in the Amplitude UI, then code integration</p></div>
+        <div class="timeline-item"><div class="timeline-dot td-green">5</div><h4>Verification &amp; go-live</h4><p>Debugging, checklist, and knowledge check</p></div>
+      </div>
+    </div>
+
+    <div class="infobox infobox-tip">
+      <div class="infobox-icon">&#128161;</div>
+      <div><strong>How to use this guide:</strong> Work through each section in order using the sidebar. Click expandable cards and diagrams to explore deeper. End with the knowledge check to test your understanding.</div>
+    </div>
+
+    <div class="confidence-widget">
+      <h4>How confident do you feel about Amplitude Experiment right now?</h4>
+      <div class="confidence-faces">
+        <div class="confidence-face" onclick="setConfidence(this, 1)" title="Very unsure">&#128531;</div>
+        <div class="confidence-face" onclick="setConfidence(this, 2)" title="Nervous">&#128533;</div>
+        <div class="confidence-face" onclick="setConfidence(this, 3)" title="Neutral">&#128528;</div>
+        <div class="confidence-face" onclick="setConfidence(this, 4)" title="Getting there">&#128578;</div>
+        <div class="confidence-face" onclick="setConfidence(this, 5)" title="Confident">&#128513;</div>
+      </div>
+      <div class="confidence-label">We'll ask again at the end to see how far you've come</div>
+    </div>`;
+},
+
+// ── WHAT IS EXPERIMENT? ──
+'what-is': () => {
+  const s = allSections.find(x => x.id === 'what-is');
+  s.fullTitle = 'What is Amplitude Experiment?';
+  s.subtitle = 'An overview of the experimentation platform and its two products.';
+  return `
+    <div class="analogy">
+      <div class="analogy-icon">&#127942;</div>
+      <h4>Think of it like a taste test</h4>
+      <p>You want to know if customers prefer Recipe A or Recipe B. Instead of guessing, you serve both versions to different groups and <strong>measure which one performs better</strong>. Amplitude Experiment does exactly this for digital experiences &mdash; buttons, headlines, layouts, features, entire flows.</p>
+    </div>
+
+    <div class="card">
+      <h3>The Amplitude Experiment Platform</h3>
+      <p>Amplitude Experiment is a feature flagging and A/B testing platform built into Amplitude. It lets you:</p>
+      <ul style="margin: 8px 0 12px 20px; color: var(--text-secondary); font-size: 14px; line-height: 1.8;">
+        <li>Create <strong>flags</strong> that control which experience a user sees</li>
+        <li>Define <strong>variants</strong> (e.g. control vs. treatment) with optional data payloads</li>
+        <li>Target specific <strong>user segments</strong> or allocate traffic by percentage</li>
+        <li>Automatically track <strong>exposure events</strong> so you know who saw what</li>
+        <li>Analyse results with Amplitude Analytics &mdash; funnels, retention, revenue impact</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Two Products, Two Approaches</h3>
+      <p>Amplitude offers two ways to run experiments. Both use the same platform and analysis tools, but they differ in <strong>how</strong> the variant is delivered:</p>
+      <table class="compare-table">
+        <thead>
+          <tr><th></th><th class="col-web">Web Experiment</th><th class="col-feature">Feature Experiment</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Approach</strong></td><td>Visual, no-code</td><td>SDK-based, code-controlled</td></tr>
+          <tr><td><strong>How it works</strong></td><td>A script loads on the page and applies DOM mutations (text, style, element changes) before the user sees the page</td><td>Your code calls the SDK to fetch the user's variant, then branches logic based on the result</td></tr>
+          <tr><td><strong>Best for</strong></td><td>Copy changes, button colours, layout swaps &mdash; anything visual that doesn't need code changes</td><td>Feature rollouts, logic changes, backend-driven experiments, complex UI variations</td></tr>
+          <tr><td><strong>Code changes?</strong></td><td>None &mdash; experiments are configured in the Amplitude UI visual editor</td><td>Yes &mdash; developers write code to evaluate flags and render variants</td></tr>
+          <tr><td><strong>SDK</strong></td><td><code>*.experiment.js</code> CDN snippet</td><td><code>@amplitude/experiment-js-client</code></td></tr>
+          <tr><td><strong>Anti-flicker</strong></td><td>Built-in (script loads synchronously)</td><td>You control rendering timing in your code</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="infobox infobox-tip">
+      <div class="infobox-icon">&#128161;</div>
+      <div><strong>Which should we use?</strong> It depends on the experiment. Use <strong>Web Experiment</strong> for quick visual tests (e.g. changing a hero banner). Use <strong>Feature Experiment</strong> when the change requires code (e.g. a new checkout flow). Many teams use both.</div>
+    </div>`;
+},
+
+// ── HOW EXPERIMENTS WORK ──
+'how-it-works': () => {
+  const s = allSections.find(x => x.id === 'how-it-works');
+  s.fullTitle = 'How Experiments Work';
+  s.subtitle = 'The experiment lifecycle from creation to analysis.';
+
+  const diagramNodes = WEB()
+    ? `<div class="diagram-node node-ui" onclick="selectDiagramNode('diag-flow',0)">Amplitude UI</div>
+       <div class="diagram-arrow">&rarr;</div>
+       <div class="diagram-node node-cdn" onclick="selectDiagramNode('diag-flow',1)">CDN Config</div>
+       <div class="diagram-arrow">&rarr;</div>
+       <div class="diagram-node node-sdk" onclick="selectDiagramNode('diag-flow',2)">Web Exp Script</div>
+       <div class="diagram-arrow">&rarr;</div>
+       <div class="diagram-node node-eval" onclick="selectDiagramNode('diag-flow',3)">DOM Mutation</div>
+       <div class="diagram-arrow">&rarr;</div>
+       <div class="diagram-node node-page" onclick="selectDiagramNode('diag-flow',4)">User Sees Page</div>`
+    : `<div class="diagram-node node-ui" onclick="selectDiagramNode('diag-flow',0)">Amplitude UI</div>
+       <div class="diagram-arrow">&rarr;</div>
+       <div class="diagram-node node-cdn" onclick="selectDiagramNode('diag-flow',1)">Evaluation API</div>
+       <div class="diagram-arrow">&rarr;</div>
+       <div class="diagram-node node-sdk" onclick="selectDiagramNode('diag-flow',2)">Experiment SDK</div>
+       <div class="diagram-arrow">&rarr;</div>
+       <div class="diagram-node node-eval" onclick="selectDiagramNode('diag-flow',3)">Code Branch</div>
+       <div class="diagram-arrow">&rarr;</div>
+       <div class="diagram-node node-page" onclick="selectDiagramNode('diag-flow',4)">User Sees Page</div>`;
+
+  const diagramDetails = WEB()
+    ? JSON.stringify([
+        { label: 'Amplitude UI', text: 'You create the experiment, define variants, and use the <strong>visual editor</strong> to configure what changes on the page.' },
+        { label: 'CDN Config', text: 'When you activate the experiment, Amplitude publishes the configuration to its CDN so the script can fetch it instantly.' },
+        { label: 'Web Experiment Script', text: 'The <code>*.experiment.js</code> script loads synchronously, fetches the config via <code>fetchRemoteConfig</code>, and evaluates which variant the user should see.' },
+        { label: 'DOM Mutation', text: 'The script applies CSS/HTML changes to the page <strong>before it renders</strong>, so the user never sees the original version flash.' },
+        { label: 'User Sees Page', text: 'The user sees the modified page. An <code>$exposure</code> event is automatically tracked to Amplitude.' }
+      ])
+    : JSON.stringify([
+        { label: 'Amplitude UI', text: 'You create a flag with a key (e.g. <code>hero-cta-experiment</code>), define variants with optional JSON payloads, and set targeting rules.' },
+        { label: 'Evaluation API', text: 'When your code calls <code>fetch()</code>, the SDK sends the user context to Amplitude\'s evaluation service, which returns the assigned variant.' },
+        { label: 'Experiment SDK', text: 'The <code>@amplitude/experiment-js-client</code> SDK stores the variant locally. You call <code>variant("flag-key")</code> to read it.' },
+        { label: 'Code Branch', text: 'Your application code checks the variant value and payload, then renders the appropriate experience (e.g. different button text, a new component, altered logic).' },
+        { label: 'User Sees Page', text: 'The user sees the variant. Calling <code>variant()</code> automatically tracks an <code>$exposure</code> event.' }
+      ]);
+
+  return `
+    <div class="card">
+      <h3>The Experiment Lifecycle</h3>
+      <div class="timeline">
+        <div class="timeline-item"><div class="timeline-dot td-blue">1</div><h4>Create</h4><p>Define a flag key, add variants (control + treatment), configure targeting rules</p></div>
+        <div class="timeline-item"><div class="timeline-dot td-orange">2</div><h4>Implement</h4><p>${WEB() ? 'Use the visual editor to define what changes on the page for each variant' : 'Add SDK code that fetches the variant and branches your UI/logic accordingly'}</p></div>
+        <div class="timeline-item"><div class="timeline-dot td-purple">3</div><h4>Activate</h4><p>Turn on the experiment, allocate traffic (e.g. 50/50), and start collecting data</p></div>
+        <div class="timeline-item"><div class="timeline-dot td-green">4</div><h4>Analyse</h4><p>Use Amplitude Analytics to measure success metrics &mdash; conversion, retention, revenue</p></div>
+        <div class="timeline-item"><div class="timeline-dot td-teal">5</div><h4>Decide</h4><p>Ship the winner, roll back the loser, or iterate with a new test</p></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Data Flow: ${WEB() ? 'Web Experiment' : 'Feature Experiment'}</h3>
+      <p>Click each node to see what happens at that stage:</p>
+      <div class="diagram-container" id="diag-flow" data-details='${diagramDetails}'>
+        <div class="diagram-flow">${diagramNodes}</div>
+      </div>
+      <div class="diagram-detail-panel">
+        <div class="detail-placeholder">&#128072; Click a node above to see details</div>
+      </div>
+    </div>
+
+    <div class="infobox infobox-info">
+      <div class="infobox-icon">&#9432;</div>
+      <div><strong>Key difference:</strong> ${WEB()
+        ? 'Web Experiment applies changes <em>before the page renders</em>. The user never sees the original version. No code changes are needed &mdash; everything is configured in the Amplitude UI.'
+        : 'Feature Experiment gives you <em>full programmatic control</em>. Your code calls <code>fetch()</code> and <code>variant()</code>, then decides what to render. This requires code changes but supports far more complex experiments.'
+      }</div>
+    </div>`;
+},
+
+// ── VARIANTS & PAYLOADS ──
+'variants': () => {
+  const s = allSections.find(x => x.id === 'variants');
+  s.fullTitle = 'Variants, Payloads &amp; Targeting';
+  s.subtitle = 'How Amplitude decides what each user sees.';
+  return `
+    <div class="card">
+      <h3>What is a Variant?</h3>
+      <p>A variant is one version of the experience. Every experiment has at least two:</p>
+      <div class="two-col" style="margin-top: 12px;">
+        <div style="background: var(--bg); border-radius: 8px; padding: 16px; border: 1px solid var(--border);">
+          <strong style="color: var(--text);">Control</strong>
+          <p style="margin-top: 4px;">The baseline &mdash; the current experience, unchanged. This is what you're testing against.</p>
+        </div>
+        <div style="background: var(--bg); border-radius: 8px; padding: 16px; border: 1px solid var(--border);">
+          <strong style="color: var(--text);">Treatment</strong>
+          <p style="margin-top: 4px;">The new experience &mdash; the change you want to test. You can have multiple treatments.</p>
+        </div>
+      </div>
+      <p>Each variant has a <strong>value</strong> (a string like <code>"control"</code> or <code>"treatment"</code>) and an optional <strong>payload</strong>.</p>
+    </div>
+
+    <div class="card">
+      <h3>Payloads</h3>
+      <p>A payload is arbitrary JSON data attached to a variant. ${WEB()
+        ? 'In Web Experiment, the visual editor handles what changes on the page, so payloads are less common. But they can be used for dynamic values like headlines or colours.'
+        : 'In Feature Experiment, payloads are how you pass configuration to your code. Your code reads the payload and acts on it.'
+      }</p>
+      <div class="expandable">
+        <div class="expand-header" onclick="toggleExpand(this)">
+          <span>Example: CTA button payload</span>
+          <span class="expand-arrow">&#9660;</span>
+        </div>
+        <div class="expand-body">
+          <pre style="background:#F1F5F9; padding:14px; border-radius:6px; font-size:13px; overflow-x:auto; line-height:1.6;"><code>{
+  "cta_text": "Ouvrir ma bo&icirc;te mail",
+  "cta_color": "#1B5E20"
+}</code></pre>
+          <p style="margin-top: 10px;">${WEB()
+            ? 'The visual editor would handle the text/colour change directly. A payload like this could power a dynamic element the editor cannot reach.'
+            : 'Your code calls <code>variant("hero-cta-experiment")</code>, reads <code>payload.cta_text</code> and <code>payload.cta_color</code>, then updates the button.'
+          }</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Targeting &amp; Allocation</h3>
+      <p>You control who enters the experiment and how traffic is split:</p>
+      <div class="expandable">
+        <div class="expand-header" onclick="toggleExpand(this)">
+          <span>Percentage allocation</span>
+          <span class="expand-arrow">&#9660;</span>
+        </div>
+        <div class="expand-body">
+          <p>Split traffic between variants. For example, 50% control / 50% treatment. You can start with a small allocation (e.g. 10% treatment) and ramp up as you gain confidence.</p>
+        </div>
+      </div>
+      <div class="expandable">
+        <div class="expand-header" onclick="toggleExpand(this)">
+          <span>User targeting</span>
+          <span class="expand-arrow">&#9660;</span>
+        </div>
+        <div class="expand-body">
+          <p>Target experiments to specific user segments using user properties, device type, geography, or custom cohorts. For example: "only users in France on mobile devices".</p>
+        </div>
+      </div>
+      <div class="expandable">
+        <div class="expand-header" onclick="toggleExpand(this)">
+          <span>Sticky bucketing</span>
+          <span class="expand-arrow">&#9660;</span>
+        </div>
+        <div class="expand-body">
+          <p>Once a user is assigned a variant, they always see the same variant on subsequent visits. This ensures a consistent experience and valid experiment results. Amplitude handles this automatically via the user's device ID or user ID.</p>
+        </div>
+      </div>
+    </div>`;
+},
+
+// ── EXPOSURE & ANALYSIS ──
+'exposure': () => {
+  const s = allSections.find(x => x.id === 'exposure');
+  s.fullTitle = 'Exposure Tracking &amp; Analysis';
+  s.subtitle = 'How Amplitude measures what users see and whether the experiment is working.';
+  return `
+    <div class="analogy">
+      <div class="analogy-icon">&#128269;</div>
+      <h4>Think of exposure like a receipt</h4>
+      <p>When a user is served a variant, Amplitude records an <strong>$exposure</strong> event &mdash; proof that the user actually saw the experience. Without this receipt, you can't know if a user was truly part of the experiment.</p>
+    </div>
+
+    <div class="card">
+      <h3>The <code>$exposure</code> Event</h3>
+      <p>Every time a user is exposed to a variant, Amplitude tracks an event with these properties:</p>
+      <table class="compare-table">
+        <thead><tr><th>Property</th><th>Description</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><code>flag_key</code></td><td>The flag/experiment identifier</td><td><code>hero-cta-experiment</code></td></tr>
+          <tr><td><code>variant</code></td><td>The variant the user was assigned</td><td><code>treatment</code></td></tr>
+        </tbody>
+      </table>
+      ${WEB()
+        ? `<div class="infobox infobox-tip" style="margin-top: 12px;">
+            <div class="infobox-icon">&#128161;</div>
+            <div><strong>Web Experiment:</strong> Exposure is tracked <em>automatically</em> when the script applies a DOM mutation. You don't need to write any tracking code.</div>
+          </div>`
+        : `<div class="infobox infobox-tip" style="margin-top: 12px;">
+            <div class="infobox-icon">&#128161;</div>
+            <div><strong>Feature Experiment:</strong> Exposure is tracked <em>automatically</em> when you call <code>variant("flag-key")</code>, provided you initialised with <code>initializeWithAmplitudeAnalytics()</code>. The SDK fires the <code>$exposure</code> event through the Analytics SDK. You can disable this with <code>automaticExposureTracking: false</code> and call <code>experiment.exposure("flag-key")</code> manually.</div>
+          </div>`
+      }
+    </div>
+
+    <div class="card">
+      <h3>Analysing Results</h3>
+      <p>Once exposure events are flowing, you use Amplitude Analytics to measure whether the experiment is working:</p>
+      <div class="timeline">
+        <div class="timeline-item"><div class="timeline-dot td-blue">1</div><h4>Define success metrics</h4><p>Choose what you're optimising for: conversion rate, revenue, engagement, retention</p></div>
+        <div class="timeline-item"><div class="timeline-dot td-orange">2</div><h4>Let data accumulate</h4><p>Wait for statistical significance &mdash; Amplitude tells you when the sample size is large enough to draw conclusions</p></div>
+        <div class="timeline-item"><div class="timeline-dot td-green">3</div><h4>Read the results</h4><p>Amplitude shows lift (% improvement), confidence interval, and whether the result is statistically significant</p></div>
+      </div>
+    </div>
+
+    <div class="infobox infobox-warn">
+      <div class="infobox-icon">&#9888;&#65039;</div>
+      <div><strong>Don't peek too early.</strong> Checking results before reaching statistical significance can lead to false conclusions. Let Amplitude tell you when the data is ready.</div>
+    </div>`;
+},
+
+// ── PREREQUISITES ──
+'prerequisites': () => {
+  const s = allSections.find(x => x.id === 'prerequisites');
+  s.fullTitle = 'Prerequisites';
+  s.subtitle = 'What you need before installing the experiment SDK.';
+  return `
+    <div class="card">
+      <h3>Before You Start</h3>
+      <p>Both products require the Amplitude Analytics Browser SDK to be loaded on the page. Here's what you need:</p>
+      <table class="compare-table">
+        <thead>
+          <tr><th>Requirement</th><th class="col-web">Web Experiment</th><th class="col-feature">Feature Experiment</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Amplitude project</strong></td><td>&#10003;</td><td>&#10003;</td></tr>
+          <tr><td><strong>API key</strong></td><td>&#10003;</td><td>&#10003;</td></tr>
+          <tr><td><strong>Browser SDK snippet</strong></td><td>&#10003; (CDN)</td><td>&#10003; (CDN or npm)</td></tr>
+          <tr><td><strong>Deployment key</strong></td><td>Not needed</td><td>&#10003; (from Experiment &gt; Deployments)</td></tr>
+          <tr><td><strong>Code changes</strong></td><td>None</td><td>Yes &mdash; JS code to call SDK</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>The Amplitude Browser SDK Snippet</h3>
+      <p>Both products sit on top of the Analytics Browser SDK. This is the base script tag that loads Amplitude on the page:</p>
+      <div class="code-explorer" id="prereq-code">
+        <div class="code-explorer-tabs">
+          <div class="code-tab active" onclick="selectCodeTab('prereq-code',0)">Browser SDK (CDN)</div>
+        </div>
+        <div class="code-block active">
+<span class="code-comment">&lt;!-- Amplitude Browser SDK --&gt;</span>
+&lt;<span class="code-keyword">script</span> <span class="code-prop">src</span>=<span class="code-string">"https://cdn.amplitude.com/script/<span class="code-var">YOUR_API_KEY</span>.js"</span>&gt;&lt;/<span class="code-keyword">script</span>&gt;
+&lt;<span class="code-keyword">script</span>&gt;
+  <span class="code-var">window</span>.<span class="code-func">amplitude</span>.<span class="code-func">init</span>(<span class="code-string">'YOUR_API_KEY'</span>);
+&lt;/<span class="code-keyword">script</span>&gt;
+        </div>
+      </div>
+    </div>
+
+    <div class="infobox infobox-info">
+      <div class="infobox-icon">&#9432;</div>
+      <div>For a Tealium iQ setup, the Browser SDK is loaded via the custom container tag. The experiment SDK/script is an <strong>additional</strong> piece that sits alongside it.</div>
+    </div>`;
+},
+
+// ── INSTALL WEB EXPERIMENT ──
+'install-web': () => {
+  const s = allSections.find(x => x.id === 'install-web');
+  s.fullTitle = 'Installing Web Experiment';
+  s.subtitle = 'Adding the Web Experiment script to your page.';
+  return `
+    <div class="card">
+      <h3>What You're Adding</h3>
+      <p>Web Experiment requires <strong>one additional script tag</strong> alongside the Amplitude Browser SDK. This script fetches experiment configurations from Amplitude's CDN and applies visual changes to the page before the user sees it.</p>
+    </div>
+
+    <div class="card">
+      <h3>Step-by-Step Installation</h3>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot td-blue">1</div>
+          <h4>Add the Web Experiment script</h4>
+          <p>Place this script tag <strong>immediately after</strong> the Amplitude Browser SDK script:</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot td-orange">2</div>
+          <h4>Enable <code>fetchRemoteConfig</code></h4>
+          <p>In the <code>amplitude.init()</code> call, set <code>fetchRemoteConfig: true</code>. This tells the SDK to fetch experiment configurations at page load.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot td-green">3</div>
+          <h4>That's it</h4>
+          <p>No deployment key needed. No additional code. Everything else is configured in the Amplitude UI visual editor.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-explorer" id="web-install-code">
+      <div class="code-explorer-tabs">
+        <div class="code-tab active" onclick="selectCodeTab('web-install-code',0)">Complete Snippet</div>
+      </div>
+      <div class="code-block active">
+<span class="code-comment">&lt;!-- 1. Amplitude Browser SDK --&gt;</span>
+&lt;<span class="code-keyword">script</span> <span class="code-prop">src</span>=<span class="code-string">"https://cdn.amplitude.com/script/<span class="code-var">YOUR_API_KEY</span>.js"</span>&gt;&lt;/<span class="code-keyword">script</span>&gt;
+
+<span class="code-comment">&lt;!-- 2. Web Experiment script --&gt;</span>
+&lt;<span class="code-keyword">script</span> <span class="code-prop">src</span>=<span class="code-string">"https://cdn.amplitude.com/script/<span class="code-var">YOUR_API_KEY</span>.experiment.js"</span>&gt;&lt;/<span class="code-keyword">script</span>&gt;
+
+<div class="code-annotation">&#9757; Notice the URL pattern: it's your API key + <strong>.experiment.js</strong>. This is auto-generated by Amplitude.</div>
+
+&lt;<span class="code-keyword">script</span>&gt;
+  <span class="code-var">window</span>.<span class="code-func">amplitude</span>.<span class="code-func">init</span>(<span class="code-string">'YOUR_API_KEY'</span>, {
+    <span class="code-prop">fetchRemoteConfig</span>: <span class="code-keyword">true</span>
+  });
+&lt;/<span class="code-keyword">script</span>&gt;
+      </div>
+    </div>
+
+    <div class="infobox infobox-warn">
+      <div class="infobox-icon">&#9888;&#65039;</div>
+      <div><strong>Load order matters.</strong> The Web Experiment script should load <em>synchronously</em> (before the page renders) to prevent flickering. In a Tealium iQ setup, this means using a synchronous tag with a higher priority than the main Amplitude SDK tag.</div>
+    </div>
+
+    <div class="infobox infobox-tip">
+      <div class="infobox-icon">&#128161;</div>
+      <div><strong>Anti-flicker:</strong> The Web Experiment script automatically hides the page briefly while it fetches and applies the experiment configuration. This prevents users from seeing the original page flash before the variant loads.</div>
+    </div>`;
+},
+
+// ── INSTALL FEATURE EXPERIMENT SDK ──
+'install-feat': () => {
+  const s = allSections.find(x => x.id === 'install-feat');
+  s.fullTitle = 'Installing the Experiment SDK';
+  s.subtitle = 'Adding the Feature Experiment JavaScript SDK to your page.';
+  return `
+    <div class="card">
+      <h3>What You're Adding</h3>
+      <p>Feature Experiment requires the <strong>Experiment JavaScript Client SDK</strong> (<code>@amplitude/experiment-js-client</code>). This is a separate library from the Browser SDK. You initialise it with a <strong>deployment key</strong>, then use it to fetch and evaluate variants in your code.</p>
+    </div>
+
+    <div class="card">
+      <h3>Step-by-Step Installation</h3>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot td-blue">1</div>
+          <h4>Create a deployment</h4>
+          <p>In Amplitude, go to <strong>Experiment &gt; Deployments</strong> and create a <em>client-side</em> deployment. Copy the deployment key.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot td-orange">2</div>
+          <h4>Add the Experiment SDK script</h4>
+          <p>Load it via CDN (or npm if using a bundler) after the Amplitude Browser SDK.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot td-purple">3</div>
+          <h4>Initialise with <code>initializeWithAmplitudeAnalytics()</code></h4>
+          <p>This links the Experiment SDK to the Analytics SDK so that user identity and exposure tracking work automatically.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot td-green">4</div>
+          <h4>Fetch variants and evaluate</h4>
+          <p>Call <code>experiment.fetch()</code> to retrieve variants, then <code>experiment.variant("flag-key")</code> to check the result.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-explorer" id="feat-install-code">
+      <div class="code-explorer-tabs">
+        <div class="code-tab active" onclick="selectCodeTab('feat-install-code',0)">CDN Script</div>
+        <div class="code-tab" onclick="selectCodeTab('feat-install-code',1)">npm / ES Module</div>
+      </div>
+      <div class="code-block active">
+<span class="code-comment">&lt;!-- 1. Amplitude Browser SDK --&gt;</span>
+&lt;<span class="code-keyword">script</span> <span class="code-prop">src</span>=<span class="code-string">"https://cdn.amplitude.com/script/<span class="code-var">YOUR_API_KEY</span>.js"</span>&gt;&lt;/<span class="code-keyword">script</span>&gt;
+
+<span class="code-comment">&lt;!-- 2. Experiment JS Client SDK --&gt;</span>
+&lt;<span class="code-keyword">script</span> <span class="code-prop">src</span>=<span class="code-string">"https://unpkg.com/@amplitude/experiment-js-client@1.15.5/dist/experiment.umd.js"</span>&gt;&lt;/<span class="code-keyword">script</span>&gt;
+
+<div class="code-annotation">&#9757; This is the standalone Experiment SDK from npm, loaded via CDN. It exposes a global <code>Experiment</code> object.</div>
+
+&lt;<span class="code-keyword">script</span>&gt;
+  <span class="code-comment">// Initialise Analytics</span>
+  <span class="code-var">window</span>.<span class="code-func">amplitude</span>.<span class="code-func">init</span>(<span class="code-string">'YOUR_API_KEY'</span>);
+
+  <span class="code-comment">// Initialise Experiment, linked to Analytics</span>
+  <span class="code-var">window</span>.<span class="code-var">experiment</span> = <span class="code-func">Experiment</span>.<span class="code-func">initializeWithAmplitudeAnalytics</span>(
+    <span class="code-string">'YOUR_DEPLOYMENT_KEY'</span>
+  );
+&lt;/<span class="code-keyword">script</span>&gt;
+      </div>
+      <div class="code-block">
+<span class="code-keyword">import</span> { <span class="code-func">Experiment</span> } <span class="code-keyword">from</span> <span class="code-string">'@amplitude/experiment-js-client'</span>;
+
+<span class="code-comment">// Initialise the experiment client with Amplitude Analytics</span>
+<span class="code-keyword">const</span> <span class="code-var">experiment</span> = <span class="code-func">Experiment</span>.<span class="code-func">initializeWithAmplitudeAnalytics</span>(
+  <span class="code-string">'YOUR_DEPLOYMENT_KEY'</span>
+);
+
+<span class="code-comment">// Fetch variants (returns a Promise)</span>
+<span class="code-keyword">await</span> <span class="code-var">experiment</span>.<span class="code-func">fetch</span>();
+
+<span class="code-comment">// Look up a flag's variant</span>
+<span class="code-keyword">const</span> <span class="code-var">variant</span> = <span class="code-var">experiment</span>.<span class="code-func">variant</span>(<span class="code-string">'hero-cta-experiment'</span>);
+
+<span class="code-keyword">if</span> (<span class="code-var">variant</span>.<span class="code-prop">value</span> === <span class="code-string">'treatment'</span>) {
+  <span class="code-keyword">const</span> <span class="code-var">payload</span> = <span class="code-var">variant</span>.<span class="code-prop">payload</span>;
+  <span class="code-comment">// Apply the treatment experience</span>
+} <span class="code-keyword">else</span> {
+  <span class="code-comment">// Show the control (default) experience</span>
+}
+      </div>
+    </div>
+
+    <div class="infobox infobox-info">
+      <div class="infobox-icon">&#9432;</div>
+      <div><strong>Why <code>initializeWithAmplitudeAnalytics</code>?</strong> This function automatically wires up the user provider and exposure tracking provider. It pulls the user's device ID / user ID from the Analytics SDK and sends <code>$exposure</code> events through it. No manual configuration needed.</div>
+    </div>`;
+},
+
+// ── CREATE AN EXPERIMENT ──
+'create-exp': () => {
+  const s = allSections.find(x => x.id === 'create-exp');
+  s.fullTitle = 'Step-by-Step: Create an Experiment';
+  s.subtitle = 'Walking through the Amplitude UI to set up your first A/B test.';
+  return `
+    <div class="card">
+      <h3>Creating Your Experiment in Amplitude</h3>
+      <p>These steps apply to both Web Experiment and Feature Experiment. The Amplitude UI is the same &mdash; the difference is in how you define and deliver the variant experience.</p>
+    </div>
+
+    <div class="card">
+      <h3>Walkthrough</h3>
+      <div class="expandable">
+        <div class="expand-header" onclick="toggleExpand(this)">
+          <span>Step 1: Navigate to Experiment</span>
+          <span class="expand-arrow">&#9660;</span>
+        </div>
+        <div class="expand-body">
+          <p>In Amplitude, click <strong>Experiment</strong> in the left navigation. Then click <strong>Create Experiment</strong> (or <strong>Create Flag</strong> if you want a simple feature flag without analysis).</p>
+        </div>
+      </div>
+
+      <div class="expandable">
+        <div class="expand-header" onclick="toggleExpand(this)">
+          <span>Step 2: Name and key</span>
+          <span class="expand-arrow">&#9660;</span>
+        </div>
+        <div class="expand-body">
+          <p>Give your experiment a descriptive name (e.g. "Hero CTA Test"). Amplitude auto-generates a <strong>flag key</strong> (e.g. <code>hero-cta-test</code>). This key is what your code references${WEB() ? ' (Web Experiment uses it internally)' : ''}.</p>
+        </div>
+      </div>
+
+      <div class="expandable">
+        <div class="expand-header" onclick="toggleExpand(this)">
+          <span>Step 3: Define variants</span>
+          <span class="expand-arrow">&#9660;</span>
+        </div>
+        <div class="expand-body">
+          <p>Add your variants. At minimum:</p>
+          <ul style="margin: 8px 0 8px 20px; font-size: 13.5px; line-height: 1.8;">
+            <li><strong>control</strong> &mdash; the baseline, no changes</li>
+            <li><strong>treatment</strong> &mdash; the new experience you're testing</li>
+          </ul>
+          ${WEB()
+            ? '<p>For Web Experiment, you\'ll configure what changes visually in the next step using the <strong>visual editor</strong>.</p>'
+            : '<p>For Feature Experiment, optionally add a <strong>JSON payload</strong> to the treatment variant. Your code will read this payload to determine what to render.</p>'
+          }
+        </div>
+      </div>
+
+      ${WEB() ? `
+      <div class="expandable">
+        <div class="expand-header" onclick="toggleExpand(this)">
+          <span>Step 4: Visual Editor (Web Experiment)</span>
+          <span class="expand-arrow">&#9660;</span>
+        </div>
+        <div class="expand-body">
+          <p>Click <strong>"Open Visual Editor"</strong> for the treatment variant. This opens your website in an iframe with editing controls overlaid. You can:</p>
+          <ul style="margin: 8px 0 8px 20px; font-size: 13.5px; line-height: 1.8;">
+            <li>Click any element to <strong>change its text, style, or visibility</strong></li>
+            <li>Add <strong>CSS overrides</strong> for more complex styling</li>
+            <li>Rearrange or hide elements</li>
+          </ul>
+          <p>When you're done, save the variant. The changes are stored as DOM mutation rules in the experiment config.</p>
+        </div>
+      </div>` : `
+      <div class="expandable">
+        <div class="expand-header" onclick="toggleExpand(this)">
+          <span>Step 4: Add Payload (Feature Experiment)</span>
+          <span class="expand-arrow">&#9660;</span>
+        </div>
+        <div class="expand-body">
+          <p>For the treatment variant, click <strong>"Add Payload"</strong> and enter a JSON object. Example:</p>
+          <pre style="background:#F1F5F9; padding:14px; border-radius:6px; font-size:13px; overflow-x:auto; line-height:1.6;"><code>{
+  "cta_text": "Ouvrir ma bo&icirc;te mail",
+  "cta_color": "#1B5E20"
+}</code></pre>
+          <p style="margin-top: 8px;">Your application code will read these values from <code>variant.payload</code> after calling <code>experiment.variant("flag-key")</code>.</p>
+        </div>
+      </div>`}
+
+      <div class="expandable">
+        <div class="expand-header" onclick="toggleExpand(this)">
+          <span>Step 5: Configure targeting &amp; allocation</span>
+          <span class="expand-arrow">&#9660;</span>
+        </div>
+        <div class="expand-body">
+          <p>Set who should be included in the experiment:</p>
+          <ul style="margin: 8px 0 8px 20px; font-size: 13.5px; line-height: 1.8;">
+            <li><strong>All Users</strong> or filter by properties / cohorts</li>
+            <li>Set the <strong>traffic allocation</strong> (e.g. 50% control, 50% treatment)</li>
+          </ul>
+          <p>For initial testing, you can set treatment to 100% to verify it works, then change it to a proper split before launch.</p>
+        </div>
+      </div>
+
+      ${!WEB() ? `
+      <div class="expandable">
+        <div class="expand-header" onclick="toggleExpand(this)">
+          <span>Step 6: Assign a deployment</span>
+          <span class="expand-arrow">&#9660;</span>
+        </div>
+        <div class="expand-body">
+          <p>Under the experiment settings, select the <strong>client-side deployment</strong> you created earlier. This links the experiment to the deployment key your SDK uses to fetch variants.</p>
+        </div>
+      </div>` : ''}
+
+      <div class="expandable">
+        <div class="expand-header" onclick="toggleExpand(this)">
+          <span>Step ${WEB() ? '6' : '7'}: Activate</span>
+          <span class="expand-arrow">&#9660;</span>
+        </div>
+        <div class="expand-body">
+          <p>Click <strong>Activate</strong> to start the experiment. Users will begin being bucketed into variants immediately. You'll see exposure events flowing in the Amplitude Event Stream within seconds.</p>
+        </div>
+      </div>
+    </div>`;
+},
+
+// ── CODE INTEGRATION ──
+'code-int': () => {
+  const s = allSections.find(x => x.id === 'code-int');
+  s.fullTitle = 'Code Integration';
+  s.subtitle = WEB()
+    ? 'The minimal code needed for Web Experiment.'
+    : 'How to wire up the Experiment SDK in your application code.';
+
+  if (WEB()) {
+    return `
+    <div class="card">
+      <h3>Minimal Code Required</h3>
+      <p>Web Experiment needs almost no code. The two script tags + <code>fetchRemoteConfig: true</code> handle everything. Here is the complete integration:</p>
+    </div>
+
+    <div class="code-explorer" id="web-code-int">
+      <div class="code-explorer-tabs">
+        <div class="code-tab active" onclick="selectCodeTab('web-code-int',0)">Full Page Example</div>
+      </div>
+      <div class="code-block active">
+&lt;!<span class="code-keyword">DOCTYPE</span> html&gt;
+&lt;<span class="code-keyword">html</span>&gt;
+&lt;<span class="code-keyword">head</span>&gt;
+  <span class="code-comment">&lt;!-- Amplitude Browser SDK --&gt;</span>
+  &lt;<span class="code-keyword">script</span> <span class="code-prop">src</span>=<span class="code-string">"https://cdn.amplitude.com/script/YOUR_API_KEY.js"</span>&gt;&lt;/<span class="code-keyword">script</span>&gt;
+
+  <span class="code-comment">&lt;!-- Web Experiment --&gt;</span>
+  &lt;<span class="code-keyword">script</span> <span class="code-prop">src</span>=<span class="code-string">"https://cdn.amplitude.com/script/YOUR_API_KEY.experiment.js"</span>&gt;&lt;/<span class="code-keyword">script</span>&gt;
+
+  &lt;<span class="code-keyword">script</span>&gt;
+    <span class="code-var">window</span>.<span class="code-func">amplitude</span>.<span class="code-func">init</span>(<span class="code-string">'YOUR_API_KEY'</span>, {
+      <span class="code-prop">fetchRemoteConfig</span>: <span class="code-keyword">true</span>
+    });
+  &lt;/<span class="code-keyword">script</span>&gt;
+&lt;/<span class="code-keyword">head</span>&gt;
+&lt;<span class="code-keyword">body</span>&gt;
+
+<div class="code-annotation">That's it. The visual editor changes are fetched and applied automatically.
+No <code>fetch()</code>, no <code>variant()</code>, no code branching needed.</div>
+
+  &lt;<span class="code-keyword">h1</span>&gt;My Page&lt;/<span class="code-keyword">h1</span>&gt;
+  &lt;<span class="code-keyword">p</span>&gt;The Web Experiment script will modify elements on this page based on the experiment configuration.&lt;/<span class="code-keyword">p</span>&gt;
+&lt;/<span class="code-keyword">body</span>&gt;
+&lt;/<span class="code-keyword">html</span>&gt;
+      </div>
+    </div>
+
+    <div class="infobox infobox-tip">
+      <div class="infobox-icon">&#128161;</div>
+      <div><strong>All the logic lives in the Amplitude UI.</strong> When you change the experiment in the visual editor, the script automatically picks up the new configuration on the next page load. No redeployment needed.</div>
+    </div>`;
+
+  } else {
+    return `
+    <div class="card">
+      <h3>The Three-Step Pattern</h3>
+      <p>Feature Experiment follows a simple pattern: <strong>initialise &rarr; fetch &rarr; evaluate</strong>. Here's a complete, annotated example:</p>
+    </div>
+
+    <div class="code-explorer" id="feat-code-int">
+      <div class="code-explorer-tabs">
+        <div class="code-tab active" onclick="selectCodeTab('feat-code-int',0)">Complete Example</div>
+        <div class="code-tab" onclick="selectCodeTab('feat-code-int',1)">Annotated Flow</div>
+      </div>
+      <div class="code-block active">
+&lt;<span class="code-keyword">script</span>&gt;
+  <span class="code-comment">// 1. Initialise (runs once on page load)</span>
+  <span class="code-var">window</span>.<span class="code-var">experiment</span> = <span class="code-func">Experiment</span>.<span class="code-func">initializeWithAmplitudeAnalytics</span>(
+    <span class="code-string">'YOUR_DEPLOYMENT_KEY'</span>
+  );
+
+  <span class="code-comment">// 2. Fetch variants from Amplitude's evaluation service</span>
+  <span class="code-keyword">async function</span> <span class="code-func">runExperiment</span>() {
+    <span class="code-keyword">await</span> <span class="code-var">window</span>.<span class="code-var">experiment</span>.<span class="code-func">fetch</span>();
+
+    <span class="code-comment">// 3. Evaluate the flag</span>
+    <span class="code-keyword">const</span> <span class="code-var">variant</span> = <span class="code-var">window</span>.<span class="code-var">experiment</span>.<span class="code-func">variant</span>(<span class="code-string">'hero-cta-experiment'</span>);
+
+    <span class="code-keyword">if</span> (<span class="code-var">variant</span>.<span class="code-prop">value</span> === <span class="code-string">'treatment'</span>) {
+      <span class="code-keyword">const</span> <span class="code-var">payload</span> = <span class="code-var">variant</span>.<span class="code-prop">payload</span> || {};
+
+      <span class="code-comment">// Apply treatment: change CTA text and colour</span>
+      <span class="code-keyword">if</span> (<span class="code-var">payload</span>.<span class="code-prop">cta_text</span>) {
+        <span class="code-var">document</span>.<span class="code-func">getElementById</span>(<span class="code-string">'hero-cta'</span>).<span class="code-prop">textContent</span> = <span class="code-var">payload</span>.<span class="code-prop">cta_text</span>;
+      }
+      <span class="code-keyword">if</span> (<span class="code-var">payload</span>.<span class="code-prop">cta_color</span>) {
+        <span class="code-var">document</span>.<span class="code-func">getElementById</span>(<span class="code-string">'hero-cta'</span>).<span class="code-prop">style</span>.<span class="code-prop">background</span> = <span class="code-var">payload</span>.<span class="code-prop">cta_color</span>;
+      }
+    }
+  }
+
+  <span class="code-func">runExperiment</span>();
+&lt;/<span class="code-keyword">script</span>&gt;
+      </div>
+      <div class="code-block">
+<div class="code-annotation"><strong>Step 1: Initialise</strong><br><code>Experiment.initializeWithAmplitudeAnalytics('DEPLOYMENT_KEY')</code><br>Creates a singleton client linked to your Analytics SDK. Handles user identity and exposure tracking automatically.</div>
+
+<div class="code-annotation"><strong>Step 2: Fetch</strong><br><code>await experiment.fetch()</code><br>Sends the user context (device ID, user ID, properties) to Amplitude's evaluation API. Returns the variant assignments for all active flags on this deployment.</div>
+
+<div class="code-annotation"><strong>Step 3: Evaluate</strong><br><code>experiment.variant('hero-cta-experiment')</code><br>Returns an object: <code>{ value: 'treatment', payload: { ... } }</code>. This call also fires the <code>$exposure</code> event automatically.</div>
+
+<div class="code-annotation"><strong>Step 4: Branch</strong><br>Your code checks <code>variant.value</code> and reads <code>variant.payload</code> to decide what to render. The logic is entirely in your hands.</div>
+      </div>
+    </div>
+
+    <div class="infobox infobox-warn">
+      <div class="infobox-icon">&#9888;&#65039;</div>
+      <div><strong>Handle the "no variant" case.</strong> If the user isn't bucketed (e.g. the experiment isn't active, or the deployment key is wrong), <code>variant.value</code> will be <code>undefined</code>. Always fall back to the control experience.</div>
+    </div>
+
+    <div class="infobox infobox-tip">
+      <div class="infobox-icon">&#128161;</div>
+      <div><strong>Fetch timing:</strong> Call <code>fetch()</code> as early as possible (on page load). The SDK caches variants in localStorage, so subsequent page loads are near-instant. The default timeout is 10 seconds with automatic background retry.</div>
+    </div>`;
+  }
+},
+
+// ── VERIFICATION ──
+'verify': () => {
+  const s = allSections.find(x => x.id === 'verify');
+  s.fullTitle = 'Verification &amp; Debugging';
+  s.subtitle = 'How to confirm your experiment is running correctly.';
+  return `
+    <div class="card">
+      <h3>Verification Checklist</h3>
+      <ul class="checklist">
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-text">The Amplitude Browser SDK is loading (check <code>window.amplitude</code> in the console)</span></li>
+        ${WEB()
+          ? '<li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-text">The <code>.experiment.js</code> script is loading (check Network tab for the request)</span></li>'
+          : '<li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-text">The Experiment SDK is loading (<code>window.experiment</code> is defined in the console)</span></li>'
+        }
+        ${WEB()
+          ? '<li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-text"><code>fetchRemoteConfig: true</code> is set in the <code>amplitude.init()</code> call</span></li>'
+          : '<li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-text"><code>experiment.fetch()</code> completes without errors in the console</span></li>'
+        }
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-text">The experiment is <strong>active</strong> in the Amplitude UI (not draft or paused)</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-text"><code>$exposure</code> events are appearing in the Amplitude Event Stream</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-text">The variant experience is actually visible on the page</span></li>
+        ${!WEB() ? '<li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-text">The deployment key matches the deployment assigned to the experiment</span></li>' : ''}
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Debugging Tips</h3>
+      <div class="expandable">
+        <div class="expand-header" onclick="toggleExpand(this)">
+          <span>No variant is being assigned</span>
+          <span class="expand-arrow">&#9660;</span>
+        </div>
+        <div class="expand-body">
+          <ul style="margin: 0 0 0 16px; font-size: 13.5px; line-height: 1.9;">
+            <li>Check that the experiment is <strong>active</strong> (not draft/paused)</li>
+            <li>Verify the <strong>allocation</strong> includes the treatment variant</li>
+            ${!WEB() ? '<li>Confirm the <strong>deployment key</strong> matches the deployment linked to the experiment</li>' : ''}
+            ${WEB() ? '<li>Ensure <code>fetchRemoteConfig: true</code> is set in the init call</li>' : '<li>Ensure <code>fetch()</code> is being called and resolves successfully</li>'}
+            <li>Try in an incognito window to avoid cached bucketing</li>
+          </ul>
+        </div>
+      </div>
+      <div class="expandable">
+        <div class="expand-header" onclick="toggleExpand(this)">
+          <span>No <code>$exposure</code> events in Event Stream</span>
+          <span class="expand-arrow">&#9660;</span>
+        </div>
+        <div class="expand-body">
+          <ul style="margin: 0 0 0 16px; font-size: 13.5px; line-height: 1.9;">
+            <li>Check the browser console for errors from the Amplitude or Experiment SDK</li>
+            <li>Verify the API key is correct and matches the project</li>
+            ${!WEB() ? '<li>Ensure you\'re using <code>initializeWithAmplitudeAnalytics()</code> (not <code>initialize()</code>) for automatic exposure tracking</li>' : ''}
+            <li>Check that <code>amplitude.setOptOut(true)</code> is not being called</li>
+          </ul>
+        </div>
+      </div>
+      ${WEB() ? `
+      <div class="expandable">
+        <div class="expand-header" onclick="toggleExpand(this)">
+          <span>Page flickers before showing the variant</span>
+          <span class="expand-arrow">&#9660;</span>
+        </div>
+        <div class="expand-body">
+          <p>This means the Web Experiment script is loading too late (asynchronously). Ensure it loads <strong>synchronously in the &lt;head&gt;</strong>, before any page content renders. In a Tealium iQ setup, use a synchronous tag with the highest priority.</p>
+        </div>
+      </div>` : `
+      <div class="expandable">
+        <div class="expand-header" onclick="toggleExpand(this)">
+          <span><code>variant.value</code> is undefined</span>
+          <span class="expand-arrow">&#9660;</span>
+        </div>
+        <div class="expand-body">
+          <ul style="margin: 0 0 0 16px; font-size: 13.5px; line-height: 1.9;">
+            <li>The flag key in your code must <strong>exactly match</strong> the flag key in Amplitude (case-sensitive)</li>
+            <li>Make sure <code>fetch()</code> has resolved before calling <code>variant()</code></li>
+            <li>Check that the experiment is assigned to the correct deployment</li>
+          </ul>
+        </div>
+      </div>`}
+    </div>
+
+    <div class="infobox infobox-tip">
+      <div class="infobox-icon">&#128161;</div>
+      <div><strong>Console logging:</strong> ${WEB()
+        ? 'Web Experiment logs decisions to the browser console when the SDK is in debug mode. Open the console and look for experiment-related messages.'
+        : 'Add <code>{ logLevel: "debug" }</code> to your Experiment init config to see detailed SDK logs in the browser console. This shows fetch requests, variant evaluations, and exposure events.'
+      }</div>
+    </div>`;
+},
+
+// ── QUIZ ──
+'quiz': () => {
+  const s = allSections.find(x => x.id === 'quiz');
+  s.fullTitle = 'Knowledge Check';
+  s.subtitle = 'Test your understanding of Amplitude Experiment.';
+
+  const webQ = WEB() ? `
+    <div class="quiz-question" id="q4">
+      <div class="quiz-q">4. What does <code>fetchRemoteConfig: true</code> do in Web Experiment?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="answerQuiz('q4',0,1)">It sends analytics events to Amplitude's servers</div>
+        <div class="quiz-option" onclick="answerQuiz('q4',1,1)">It tells the SDK to fetch experiment configurations at page load</div>
+        <div class="quiz-option" onclick="answerQuiz('q4',2,1)">It enables remote debugging in the Amplitude UI</div>
+      </div>
+      <div class="quiz-explanation"><strong>Correct!</strong> <code>fetchRemoteConfig: true</code> instructs the Browser SDK to fetch the Web Experiment configuration from Amplitude's CDN when the page loads. This is what connects the SDK to any active Web Experiments.</div>
+    </div>
+
+    <div class="quiz-question" id="q5">
+      <div class="quiz-q">5. How does Web Experiment prevent page flickering?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="answerQuiz('q5',0,0)">The script loads synchronously and applies DOM mutations before the page renders</div>
+        <div class="quiz-option" onclick="answerQuiz('q5',1,0)">It uses a service worker to intercept the page HTML</div>
+        <div class="quiz-option" onclick="answerQuiz('q5',2,0)">It redirects users to a different URL with the variant already applied</div>
+      </div>
+      <div class="quiz-explanation"><strong>Correct!</strong> The Web Experiment script is designed to load synchronously in the &lt;head&gt;. It fetches the configuration and applies visual changes to the DOM before the browser renders the page, preventing the user from seeing the original version first.</div>
+    </div>` : `
+    <div class="quiz-question" id="q4">
+      <div class="quiz-q">4. What is the correct initialisation function when using the Experiment SDK with Amplitude Analytics?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="answerQuiz('q4',0,2)"><code>Experiment.initialize('DEPLOYMENT_KEY')</code></div>
+        <div class="quiz-option" onclick="answerQuiz('q4',1,2)"><code>amplitude.initExperiment('DEPLOYMENT_KEY')</code></div>
+        <div class="quiz-option" onclick="answerQuiz('q4',2,2)"><code>Experiment.initializeWithAmplitudeAnalytics('DEPLOYMENT_KEY')</code></div>
+      </div>
+      <div class="quiz-explanation"><strong>Correct!</strong> <code>initializeWithAmplitudeAnalytics()</code> links the Experiment SDK to the Analytics SDK. This automatically sets up the user provider and exposure tracking provider, so you don't need to configure them manually.</div>
+    </div>
+
+    <div class="quiz-question" id="q5">
+      <div class="quiz-q">5. What does <code>experiment.variant('flag-key')</code> return?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="answerQuiz('q5',0,1)">A boolean: <code>true</code> or <code>false</code></div>
+        <div class="quiz-option" onclick="answerQuiz('q5',1,1)">An object with <code>value</code> and <code>payload</code> properties</div>
+        <div class="quiz-option" onclick="answerQuiz('q5',2,1)">A string like <code>"control"</code> or <code>"treatment"</code></div>
+      </div>
+      <div class="quiz-explanation"><strong>Correct!</strong> <code>variant()</code> returns an object: <code>{ value: "treatment", payload: { ... } }</code>. The <code>value</code> is the variant name (string), and <code>payload</code> is an optional JSON object with arbitrary data you configured in the Amplitude UI.</div>
+    </div>`;
+
+  return `
+    <div class="infobox infobox-info">
+      <div class="infobox-icon">&#9432;</div>
+      <div>This quiz tests your understanding of ${WEB() ? 'Web Experiment' : 'Feature Experiment'}. Switch the toggle to take the quiz for the other product too.</div>
+    </div>
+
+    <div class="quiz-question" id="q1">
+      <div class="quiz-q">1. What event does Amplitude track when a user is exposed to an experiment variant?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="answerQuiz('q1',0,1)"><code>$experiment_view</code></div>
+        <div class="quiz-option" onclick="answerQuiz('q1',1,1)"><code>$exposure</code></div>
+        <div class="quiz-option" onclick="answerQuiz('q1',2,1)"><code>$variant_assigned</code></div>
+      </div>
+      <div class="quiz-explanation"><strong>Correct!</strong> Amplitude tracks an <code>$exposure</code> event with <code>flag_key</code> and <code>variant</code> properties every time a user is exposed to a variant.</div>
+    </div>
+
+    <div class="quiz-question" id="q2">
+      <div class="quiz-q">2. What is "sticky bucketing"?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="answerQuiz('q2',0,0)">Once a user is assigned a variant, they always see the same variant on subsequent visits</div>
+        <div class="quiz-option" onclick="answerQuiz('q2',1,0)">Users are randomly reassigned a variant on every page load</div>
+        <div class="quiz-option" onclick="answerQuiz('q2',2,0)">Variants are cached in a cookie that expires after 24 hours</div>
+      </div>
+      <div class="quiz-explanation"><strong>Correct!</strong> Sticky bucketing ensures that a user always sees the same variant across sessions. Amplitude uses the device ID or user ID to guarantee consistent assignment.</div>
+    </div>
+
+    <div class="quiz-question" id="q3">
+      <div class="quiz-q">3. What is the key difference between Web Experiment and Feature Experiment?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="answerQuiz('q3',0,2)">Web Experiment is free and Feature Experiment is paid</div>
+        <div class="quiz-option" onclick="answerQuiz('q3',1,2)">Web Experiment only works on mobile apps</div>
+        <div class="quiz-option" onclick="answerQuiz('q3',2,2)">Web Experiment applies visual changes via DOM mutations without code; Feature Experiment requires SDK code to evaluate flags and branch logic</div>
+      </div>
+      <div class="quiz-explanation"><strong>Correct!</strong> Web Experiment is a no-code, visual tool that modifies the page DOM. Feature Experiment gives developers programmatic control via the Experiment SDK to evaluate flags and render different experiences in code.</div>
+    </div>
+
+    ${webQ}
+
+    <div class="quiz-question" id="q6">
+      <div class="quiz-q">6. Why should you NOT check experiment results before reaching statistical significance?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="answerQuiz('q6',0,0)">Early results can be misleading and lead to false conclusions about which variant is better</div>
+        <div class="quiz-option" onclick="answerQuiz('q6',1,0)">Amplitude charges extra for early access to results</div>
+        <div class="quiz-option" onclick="answerQuiz('q6',2,0)">The experiment will automatically pause if you view results too early</div>
+      </div>
+      <div class="quiz-explanation"><strong>Correct!</strong> Small sample sizes produce noisy data. A variant might appear to be winning early on purely by chance. Statistical significance ensures the difference is real and not a fluke.</div>
+    </div>
+
+    <div class="confidence-widget" style="margin-top: 24px;">
+      <h4>How confident do you feel about Amplitude Experiment now?</h4>
+      <div class="confidence-faces">
+        <div class="confidence-face" onclick="setConfidence(this, 1)" title="Very unsure">&#128531;</div>
+        <div class="confidence-face" onclick="setConfidence(this, 2)" title="Nervous">&#128533;</div>
+        <div class="confidence-face" onclick="setConfidence(this, 3)" title="Neutral">&#128528;</div>
+        <div class="confidence-face" onclick="setConfidence(this, 4)" title="Getting there">&#128578;</div>
+        <div class="confidence-face" onclick="setConfidence(this, 5)" title="Confident">&#128513;</div>
+      </div>
+      <div class="confidence-label">Compare this to your answer at the start &mdash; hopefully you've levelled up!</div>
+    </div>`;
+},
+
+}; // end sectionContent
+
+// ═══════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════
+buildSidebar();
+renderSection(0);
+updateProgress();
+</script>
+</body>
+</html>
